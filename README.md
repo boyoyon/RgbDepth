@@ -134,9 +134,17 @@
 </p>
 <p>
 ・点群 → メッシュ<br>
-　python src2/PointCloud2Mesh.py (pcd PLY)<br>
-　・裏返しに変換される場合は、-reverseをつける<br>
-　　python　src2/PointClound2Mesh.py (pcd PLY) -reverse
+　python src2/PointCloud2Mesh.py (pcd PLY) ････ 数分掛かる<br> 
+  ・Tキー押下：裏と表を入れ替える<br>
+　・ESCキー押下：*_mesh.ply にセーブして終了する<br> 
+<br>
+　python src2/PointCloud2Mesh_old_version.py (pcd PLY)　[(-reverse)]　･･･ 数分掛かる<br> 
+　・裏返しに変換される場合は、-reverseをつけてやり直し(数分掛かる)<br>
+</p>
+<p>
+・メッシュplyの表示<br>
+  python　src\o3d_display.py　(メッシュply)<br>
+　Lキー押下：Lightingあり(テカテカした表示)とLightingなしを切り換える<br>
 </p>
 <h2>YOLO26n-depthを試してみた</h2>
 <p>
