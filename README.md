@@ -143,7 +143,9 @@
 </p>
 <p>
 ・メッシュplyの表示<br>
-  python　src\o3d_display.py　(メッシュply)<br>
+  python　src2\o3d_display.py　(メッシュply) <br>
+　メッシュply、点群ply どちらも表示できる。<br>
+　メッシュply の場合、テカテカした表示になる。<br>
 　Lキー押下：Lightingあり(テカテカした表示)とLightingなしを切り換える<br>
 </p>
 <h2>YOLO26n-depthを試してみた</h2>
