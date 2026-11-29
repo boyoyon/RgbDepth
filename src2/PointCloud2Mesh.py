@@ -12,7 +12,8 @@ translation_step = 0.005
 scale_up = 1.1
 scale_down = 0.9
 
-mesh = None
+front = None
+back = None
 
 def key_callback_updown_angle_step(vis, action, mods):
 
@@ -76,6 +77,9 @@ def key_callback_updown_translation_step(vis, action, mods):
 
 def key_callback_1(vis, action, mods):
 
+    if front is None or back is None:
+        return False
+
     shift_pressed = (mods & 0x1) != 0
     ctrl_pressed = (mods & 0x2) != 0
 
@@ -95,11 +99,15 @@ def key_callback_1(vis, action, mods):
         [0, 0, 0, 1]])
 
     transform = rotation #@ transform
-    mesh.transform(transform)
+    front.transform(transform)
+    back.transform(transform)
 
     return True
 
 def key_callback_2(vis, action, mods):
+
+    if front is None or back is None:
+        return False
 
     shift_pressed = (mods & 0x1) != 0
     ctrl_pressed = (mods & 0x2) != 0
@@ -120,11 +128,15 @@ def key_callback_2(vis, action, mods):
         [0, 0, 0, 1]])
 
     transform = rotation #@ transform
-    mesh.transform(transform)
+    front.transform(transform)
+    back.transform(transform)
 
     return True
 
 def key_callback_3(vis, action, mods):
+
+    if front is None or back is None:
+        return False
 
     shift_pressed = (mods & 0x1) != 0
     ctrl_pressed = (mods & 0x2) != 0
@@ -145,11 +157,15 @@ def key_callback_3(vis, action, mods):
         [0, 0, 0, 1]])
 
     transform = rotation #@ transform
-    mesh.transform(transform)
+    front.transform(transform)
+    back.transform(transform)
 
     return True
 
 def key_callback_4(vis, action, mods):
+
+    if front is None or back is None:
+        return False
 
     shift_pressed = (mods & 0x1) != 0
     ctrl_pressed = (mods & 0x2) != 0
@@ -170,11 +186,15 @@ def key_callback_4(vis, action, mods):
         [0, 0, 0, 1]])
 
     transform = translate
-    mesh.transform(transform)
+    front.transform(transform)
+    back.transform(transform)
 
     return True
 
 def key_callback_5(vis, action, mods):
+
+    if front is None or back is None:
+        return False
 
     shift_pressed = (mods & 0x1) != 0
     ctrl_pressed = (mods & 0x2) != 0
@@ -195,11 +215,15 @@ def key_callback_5(vis, action, mods):
         [0, 0, 0, 1]])
 
     transform = translate
-    mesh.transform(transform)
+    front.transform(transform)
+    back.transform(transform)
 
     return True
 
 def key_callback_6(vis, action, mods):
+
+    if front is None or back is None:
+        return False
 
     shift_pressed = (mods & 0x1) != 0
     ctrl_pressed = (mods & 0x2) != 0
@@ -220,7 +244,8 @@ def key_callback_6(vis, action, mods):
         [0, 0, 0, 1]])
 
     transform = translate
-    mesh.transform(transform)
+    front.transform(transform)
+    back.transform(transform)
 
     return True
 
@@ -237,6 +262,9 @@ def key_callback_reset_step(vis, action, mod):
     
 def key_callback_scale_up(vis, action, mod):
 
+    if front is None or back is None:
+        return False
+
     if action == 1: # on pressing
     
         scale = np.array([
@@ -246,15 +274,16 @@ def key_callback_scale_up(vis, action, mod):
             [0,        0,        0,        1]])
 
         transform = scale
-        mesh.transform(transform)
-
-        center = mesh.get_center()
-        mesh.translate(-center)
-    
+        front.transform(transform)
+        back.transform(transform)
+   
     return True
 
 
 def key_callback_scale_down(vis, action, mod):
+
+    if front is None or back is None:
+        return False
 
     if action == 1: # on pressing
 
@@ -265,22 +294,35 @@ def key_callback_scale_down(vis, action, mod):
             [0,          0,          0,          1]])
 
         transform = scale
-        mesh.transform(transform)
-
-        center = mesh.get_center()
-        mesh.translate(-center)
+        front.transform(transform)
+        back.transform(transform)
     
+    return True
+
+def key_callback_toggle(vis, action, mod):
+
+    if front is None or back is None:
+        return False
+
+    if action == 1: # on pressing
+
+        front_colors = np.asarray(front.vertex_colors, copy=True)
+        back_colors = np.asarray(back.vertex_colors, copy=True)
+
+        front.vertex_colors = o3d.utility.Vector3dVector(back_colors)
+        back.vertex_colors = o3d.utility.Vector3dVector(front_colors)
+
     return True
 
 def main():
 
-    global mesh
+    global front, back
 
     argv = sys.argv
     argc = len(argv)
     
     print('%s creates mesh from point cloud' % argv[0])
-    print('[usage] python %s <point cloud PLY> [<-reverse>]' % argv[0])
+    print('[usage] python %s <point cloud PLY>' % argv[0])
     
     if argc < 2:
         quit()
@@ -296,34 +338,33 @@ def main():
     pcd.orient_normals_consistent_tangent_plane(10)
     
     # ポアソン表面再構成によるメッシュ作成
-    mesh, densities = o3d.geometry.TriangleMesh.create_from_point_cloud_poisson(pcd, depth=9)
+    front, densities = o3d.geometry.TriangleMesh.create_from_point_cloud_poisson(pcd, depth=9)
     
     # 不要な低密度部分を削除（オプション）
     vertices_to_remove = densities < np.quantile(densities, 0.01)
-    mesh.remove_vertices_by_mask(vertices_to_remove)
+    front.remove_vertices_by_mask(vertices_to_remove)
+
+    center = front.get_center()
+    front.translate(-center)
     
-    if reverse:
-        # 三角形のインデックスを取得して反転
-        triangles = np.asarray(mesh.triangles)
-        mesh.triangles = o3d.utility.Vector3iVector(triangles[:, ::-1])
-    
-    base = os.path.basename(argv[1])
-    filename = os.path.splitext(base)[0]
-    dst_path = '%s_smooth_mesh.ply' % filename
-    
-    # 結果の保存
-    o3d.io.write_triangle_mesh(dst_path, mesh)
-    print('save %s' % dst_path)
-    
+    vertices = np.asarray(front.vertices)
+    triangles = np.asarray(front.triangles)
+    colors = np.asarray(front.vertex_colors)
+
+    back = o3d.geometry.TriangleMesh()
+    back.vertices = o3d.utility.Vector3dVector(vertices)
+    back.triangles = o3d.utility.Vector3iVector(triangles[:,[0,2,1]])
+    back.vertex_colors = o3d.utility.Vector3dVector(colors * 0.5)
+   
     # 結果の表示
 
-    center = mesh.get_center()
-    mesh.translate(-center)
+    print('Hit T-key to toggle front and back')
 
     # 可視化の設定
     vis = o3d.visualization.VisualizerWithKeyCallback()
     vis.create_window()
-    vis.add_geometry(mesh)
+    vis.add_geometry(front)
+    vis.add_geometry(back)
     vis.register_key_action_callback(ord("0"), key_callback_reset_step)
     vis.register_key_action_callback(ord("1"), key_callback_1)
     vis.register_key_action_callback(ord("2"), key_callback_2)
@@ -333,6 +374,7 @@ def main():
     vis.register_key_action_callback(ord("6"), key_callback_6)
     vis.register_key_action_callback(ord("7"), key_callback_updown_angle_step)
     vis.register_key_action_callback(ord("8"), key_callback_updown_translation_step)
+    vis.register_key_action_callback(ord("T"), key_callback_toggle)
     vis.register_key_action_callback(KEY_UP, key_callback_scale_up)
     vis.register_key_action_callback(KEY_DOWN, key_callback_scale_down)
 
@@ -340,6 +382,13 @@ def main():
     vis.run()
     vis.destroy_window()
 
+    # 結果の保存
+    base = os.path.basename(argv[1])
+    filename = os.path.splitext(base)[0]
+    dst_path = '%s_mesh.ply' % filename
+
+    o3d.io.write_triangle_mesh(dst_path, front+back)
+    print('save %s' % dst_path)
 
 if __name__ == '__main__':
     main()
