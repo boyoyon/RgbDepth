@@ -55,6 +55,7 @@
 　np.save('npyファイル', depth)<br>
 <br>
 ・python src\ImgNpy2pcd.py (デモ画像ファイル)　(対応するdepthファイル)<br>
+<img src="images/washing_machine.gif">
 <br>        
 <h2>DepthPro 2 を試してみた</h2>
 入力画像
