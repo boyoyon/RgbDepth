@@ -55,6 +55,8 @@
 　np.save('npyファイル', depth)<br>
 <br>
 ・python src_depthpro2\ImgNpy2pcd.py (デモ画像ファイル)　(対応するdepthファイル)<br>
+　sキー押下で点群データが displayed.ply に保存される<br>
+　点群 plyの編集、表示、mesh化 は下の DepthPro2 を参照<br>
 <img src="images/washing_machine.gif">
 <br>        
 <h2>DepthPro 2 を試してみた</h2>
