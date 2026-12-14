@@ -42,6 +42,20 @@
             <br>
             <img src="images/step1_1.svg">
         </p>
+<h2>ArcheOne-3D のデモデータを覗いてみた</h2>
+添付されているデモデータを観ただけ。(まだ)モデルは動かしていない<br>
+・https://github.com/ArcheOne-AI/ArcheOne-3D <br>
+・Code --> Download　ZIP<br>
+・ArcheOne-3D-main.zip を解凍する<br>
+・demo/depth からdepthデータを取り出す<br>
+　import numpy as np<br>
+　data = np.load('npzファイル')<br>
+　depth = data['depth']<br>
+　depth /= 65535<br>
+　np.save('npyファイル', depth)<br>
+<br>
+・python src\ImgNpy2pcd.py (デモ画像ファイル)　(対応するdepthファイル)<br>
+<br>        
 <h2>DepthPro 2 を試してみた</h2>
 入力画像
 <img src="images/input_image.png">
